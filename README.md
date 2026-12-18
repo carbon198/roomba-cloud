@@ -25,7 +25,7 @@ This is an independent project, not affiliated with iRobot.
 | Roomba 575 | `p25-575+10.7.1+I4.7.187` | Physically tested | [@Fabiolol](https://github.com/carbon198/roomba-cloud/issues/19) |
 | Roomba 705 | `N/A` |  Implemented, not tested | `N/A` |
 
-Only the 505 has been tested so far. Other V4 models will almost certainly work as most of their firmware is identical. The extra features on the 705 are the most likely to present issues, but I have done my best to implement them without owning a 705 to test with. If you test this emulator with another robot model, please open a github issue letting me know!
+Untested V4 models will almost certainly work as most of their firmware is identical. The extra features on the 705 are the most likely to present issues, but I have done my best to implement them without owning a 705 to test with. If you test this emulator with another robot model, please open a github issue letting me know!
 
 ## Requirements
 
