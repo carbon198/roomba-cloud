@@ -34,9 +34,11 @@ Only the 505 has been tested so far. Other V4 models will almost certainly work 
   reachable from the robot and 443 reachable from Home Assitant
 - A Bluetooth-capable computer near the robot for provisioning, with Python
   and Bluetooth access. **This can be a different computer from the server.**
-- ⚠️ The roomba requires an NTP server to continue functioning. You can either allow
-  NTP traffic from it to the internet, or setup your own NTP server and point
-  `*.irobot.pool.ntp.org` to it.
+
+> [!IMPORTANT]
+> The roomba requires an NTP server to continue functioning. You can either allow
+>  NTP traffic from it to the internet, or setup your own NTP server and point
+>  `*.irobot.pool.ntp.org` to it.
 
 **Keep the emulator on a trusted, firewalled LAN. Do not expose it to the
 Internet.**
@@ -48,6 +50,12 @@ Internet.**
 Configure DNS so that `roomba.example.com` (your domain) resolves to your Docker server's LAN
 address from the robot's network. Keep the default published ports, 443 and
 8883, available. This A record can be local, it doesn't need to be on public DNS.
+
+> [!WARNING]
+> Some newer firmwares have some loose hostname validation on the domain the roomba is pointed at.
+> The validation is easy to satisfy, just use the domain it expects as a subdomain of yours;
+> it's a simple substring match. For example you can use `disc-prod.iot.irobotapi.com.example.com`
+> Replace `example.com` with your domain.
 
 ### 2. Choose one installation method:
 
