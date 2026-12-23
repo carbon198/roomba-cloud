@@ -1,7 +1,7 @@
 # Deny-by-default build context: explicitly allow source, never private state.
 # Every Dockerfile COPY source must appear here; test_deployment enforces parity.
 **
-!requirements.txt
+!pyproject.toml
 !native/
 !native/mqtt_tls_bridge.c
 !deployment/
