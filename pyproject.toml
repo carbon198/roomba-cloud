@@ -12,8 +12,7 @@ requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
 
 [project.scripts]
-https = "roomba_cloud.__main__:main"
-mqtt = "roomba_cloud.__main__:main"
+roomba_cloud = "roomba_cloud.__main__:main"
 provisioning = "provisioning.ble_provision:cli"
 
 [tool.ruff]
