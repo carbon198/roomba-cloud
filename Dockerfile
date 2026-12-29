@@ -13,8 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl libssl3
     && install -d -m 700 -o roomba -g roomba /data \
     && install -d -m 755 -o roomba -g roomba /data/dns-challenges
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml .
+RUN pip install --no-cache-dir --group base
 # Keep COPY sources and the .dockerignore allowlist aligned (test_deployment checks this).
 # Never add private data, captured maps, firmware, credentials or deployment files.
 COPY roomba_cloud/ roomba_cloud/

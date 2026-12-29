@@ -267,7 +267,7 @@ From that repository directory:
 
 ```sh
 python3.14 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install --group base
 mkdir -p tools
 cc -O2 -Wall -Wextra -Werror native/mqtt_tls_bridge.c -o tools/mqtt_tls_bridge -lssl -lcrypto
 ```
@@ -322,7 +322,7 @@ From that repository directory:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-provisioning.txt
+.venv/bin/python -m pip install --group provisioning
 .venv/bin/python -m provisioning.ble_provision --ssid 'YOUR_WIFI_SSID' \
   --domain roomba.example.com --country US --timezone America/New_York
 ```
@@ -331,7 +331,7 @@ python3 -m venv .venv
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-provisioning.txt
+.\.venv\Scripts\python.exe -m pip install --group provisioning
 .\.venv\Scripts\python.exe -m provisioning.ble_provision --ssid "YOUR_WIFI_SSID" --domain roomba.example.com --country US --timezone America/New_York
 ```
 
