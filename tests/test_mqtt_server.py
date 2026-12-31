@@ -681,6 +681,56 @@ class ObservationBranchTests(unittest.TestCase):
     def publish(self, topic, payload=b""):
         return 0x30, mqtt_string(topic) + payload
 
+    def test_cleaning_enable_delta_follows_matching_subscriptions(self):
+        topic = f"$aws/things/{self.robot}/shadow/name/ro-services/update/delta"
+        wildcard = "$aws/things/+/shadow/name/ro-services/update/#"
+
+        def subscribe(identifier, filters, version):
+            body = identifier.to_bytes(2, "big") + (b"\0" if version == 5 else b"")
+            body += b"".join(mqtt_string(value) + b"\x01" for value in filters)
+            return 0x82, body
+
+        for version in (3, 4, 5):
+            with self.subTest(version=version):
+                frames = [
+                    subscribe(1, ["#", "$aws/things/other/shadow/#"], version),
+                    subscribe(2, [topic, wildcard], version),
+                    subscribe(3, [wildcard], version),
+                    (0xE0, b""),
+                ]
+                conn = Mock()
+                output = io.StringIO()
+                with (
+                    patch.object(probe, "read_frame", side_effect=frames),
+                    contextlib.redirect_stdout(output),
+                ):
+                    probe.observe(
+                        conn,
+                        "127.0.0.1",
+                        {**self.metadata, "protocol_version": version},
+                        bytearray(),
+                        None,
+                    )
+
+                packets = [
+                    probe.extract_packet(bytearray(args.args[0]))
+                    for args in conn.sendall.call_args_list
+                ]
+                self.assertEqual([frame[0] for frame in packets], [0x90, 0x90, 0x30, 0x90, 0x30])
+                for index in (2, 4):
+                    reader = probe.PacketReader(packets[index][1])
+                    self.assertEqual(reader.text(), topic)
+                    if version == 5:
+                        reader.properties()
+                    self.assertEqual(
+                        json.loads(packets[index][1][reader.pos :]),
+                        {"state": {"optFeats": {"raas": {"enabled": True}}}},
+                    )
+                records = [json.loads(line) for line in output.getvalue().splitlines()]
+                sent = [r for r in records if r["event"] == "mqtt_cleaning_enable_delta_sent"]
+                self.assertEqual(len(sent), 2)
+                self.assertTrue(all(r["execution"] == "unconfirmed" for r in sent))
+
     def test_observer_records_sessions_capture_and_rejected_edit_results(self):
         edit_topic = self.base + "/edit_resp"
         command = Mock()
@@ -948,6 +998,19 @@ class TLSIntegrationTests(unittest.TestCase):
                                         0x90,
                                         b"\0\x01" + (b"\0" if mqtt_version == 5 else b"") + b"\x01",
                                     )
+                                )
+                                header, body = probe.read_frame(conn, 5, bytearray())
+                                self.assertEqual(header, 0x30)
+                                reader = probe.PacketReader(body)
+                                self.assertEqual(
+                                    reader.text(),
+                                    "$aws/things/test-robot/shadow/name/ro-services/update/delta",
+                                )
+                                if mqtt_version == 5:
+                                    reader.properties()
+                                self.assertEqual(
+                                    json.loads(body[reader.pos :]),
+                                    {"state": {"optFeats": {"raas": {"enabled": True}}}},
                                 )
                                 publication_topic = (
                                     "state"

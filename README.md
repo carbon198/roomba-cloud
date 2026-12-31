@@ -14,6 +14,16 @@ No custom robot firmware is required; we provision the robot over Bluetooth.
 
 This is an independent project, not affiliated with iRobot.
 
+> [!WARNING]
+> **Robot services configuration:** Whenever a robot subscribes to its
+> `ro-services/update/delta` topic, the server sends `optFeats.raas.enabled`
+> as `true`, with no expiration. This applies to every matching subscriber,
+> including wildcard subscriptions and reconnects. The 705 firmware can
+> translate this RaaS-related setting into `cleaning_enabled`, but behavior on
+> other firmware and whether it fixes first-use setup are unverified. It can
+> change a robot's persistent configuration; disabling this behavior does not
+> undo a change already applied. Delivery does not confirm execution.
+
 ## Supported models
 
 | Model | Tested firmware | Status | Tested By |

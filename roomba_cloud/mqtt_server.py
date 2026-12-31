@@ -579,6 +579,17 @@ def observe(
             conn.sendall(response)
         if event == "mqtt_subscribe":
             subscriptions.update(item["topic"] for item in fields["topics"])
+            topic = f"$aws/things/{metadata['client_id']}/shadow/name/ro-services/update/delta"
+            if any(topic_matches(item["topic"], topic) for item in fields["topics"]):
+                payload = json.dumps({"state": {"optFeats": {"raas": {"enabled": True}}}}).encode()
+                wire = mqtt_string(topic) + (b"\0" if metadata["protocol_version"] == 5 else b"")
+                conn.sendall(packet(0x30, wire + payload))
+                log(
+                    "mqtt_cleaning_enable_delta_sent",
+                    peer=peer,
+                    topic=topic,
+                    execution="unconfirmed",
+                )
         elif event == "mqtt_unsubscribe":
             subscriptions.difference_update(item["topic"] for item in fields["topics"])
         elif event == "mqtt_publish" and shadows is not None:
